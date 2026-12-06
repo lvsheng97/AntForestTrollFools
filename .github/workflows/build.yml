@@ -1,34 +1,46 @@
 
-name: Build AntForestPort v3.3.1
+name: Build optimized AntForestPort dylibs
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 40
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Extract source ZIP
+      - name: Extract source
         run: |
+          set -euo pipefail
           mkdir source
-          unzip -q "AntForestPort-v3.3.1-后台执行.zip" -d source
-          find source -name Makefile -print
+          ditto -x -k AntForestTrollFools-final-source.zip source
+          script="$(find source -type f -path '*/scripts/build_release.sh' -print -quit)"
+          test -n "$script"
+          echo "SOURCE_DIR=$(dirname "$(dirname "$script")")" >> "$GITHUB_ENV"
 
-      - name: Build
+      - name: Select Xcode
         run: |
-          cd source/AntForestTrollFools-main
-          make test
-          make clean
-          make -j2
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Test and build
+        run: |
+          cd "$SOURCE_DIR"
+          chmod +x scripts/build_release.sh
+          ./scripts/build_release.sh
 
       - name: Upload dylibs
         uses: actions/upload-artifact@v4
         with:
-          name: AntForestPort-v3.3.1-dylibs
+          name: AntForestPort-optimized-iOS-dylibs
           path: |
-            source/**/build/AntForestPort-v3.3.1.dylib
-            source/**/build/AntForestPort-v3.3.1-iOS14.dylib
+            ${{ env.SOURCE_DIR }}/build/*.dylib
+            ${{ env.SOURCE_DIR }}/build/BUILD-INFO.txt
+          retention-days: 14
           if-no-files-found: error
+
