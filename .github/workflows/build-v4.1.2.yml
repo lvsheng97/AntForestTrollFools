@@ -49,11 +49,11 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           make clean
           make -j2
-          test -s build/AntForestPort-v3.2.8.dylib
-          test -s build/AntForestPort-v3.2.8-iOS14.dylib
+          test -s build/AntForestPort-v3.7.0.dylib
+          test -s build/AntForestPort-v3.7.0-iOS14.dylib
           file build/*.dylib
-          xcrun lipo -info build/AntForestPort-v3.2.8.dylib
-          xcrun lipo -info build/AntForestPort-v3.2.8-iOS14.dylib
+          xcrun lipo -info build/AntForestPort-v3.7.0.dylib
+          xcrun lipo -info build/AntForestPort-v3.7.0-iOS14.dylib
           mkdir -p "$GITHUB_WORKSPACE/dist"
           cp build/AntForestPort-v3.2.8.dylib "$GITHUB_WORKSPACE/dist/"
           cp build/AntForestPort-v3.2.8-iOS14.dylib "$GITHUB_WORKSPACE/dist/"
