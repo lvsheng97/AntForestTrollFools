@@ -6,13 +6,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: dylib-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 45
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Select Xcode
         run: xcodebuild -version
